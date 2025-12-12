@@ -1,0 +1,317 @@
+local anj = game:GetService("Lighting"):FindFirstChild("Sunless Blue Sky")
+local gob = game:GetService("Players").LocalPlayer.PlayerGui:FindFirstChild("disablereset")
+
+local StarterGui = game:GetService("StarterGui")
+
+if gob then
+	gob:Destroy()
+end
+
+if anj then
+	anj:Destroy()
+end
+
+local Lighting = game:GetService("Lighting")
+
+Lighting.TimeOfDay = "20:00:00"
+
+local coreGui = game:GetService("CoreGui")
+
+local function nigga(parent)
+    for _, v in ipairs(parent:GetChildren()) do
+        if v.Name:sub(1, 1) == "{" then
+            v:Destroy()
+        end
+    end
+    return nil
+end
+
+local debugz = nigga(coreGui)
+
+local library = loadstring(game.HttpGet(game, "https://raw.githubusercontent.com/bloodball/-back-ups-for-libs/main/0x"))()
+
+local w1 = library:Window("Falling Color Block")
+
+w1:Button(
+    "Math Mode Assist",
+    function()
+		StarterGui:SetCore("SendNotification", {
+			Title = "This feature has a problem in the middle of Math round",
+			Text = "",
+			Duration = 3,
+		})
+
+        local Players = game:GetService("Players")
+		local player = Players.LocalPlayer
+
+		local questionLabel = player.PlayerGui.MainGui.TopColorFrameMath.colortext
+
+		local mapFolders = {
+			workspace:WaitForChild("Map1")
+		}
+
+		local HIGHLIGHT_NAME = "CorrectHighlight"
+
+		local function extractAnswer(text)
+			if type(text) ~= "string" then return nil end
+			local a, b = text:match("(%d+)%s*%+%s*(%d+)")
+			if a and b then
+				return tonumber(a) + tonumber(b)
+			end
+			return nil
+		end
+
+		local function findAdorneeFromTextLabel(textLabel)
+			local gui = textLabel.Parent
+			local obj = gui and gui.Parent
+			while obj do
+				if obj:IsA("BasePart") then
+					return obj
+				end
+				obj = obj.Parent
+			end
+			return nil
+		end
+
+		local function applyHighlight(part)
+			if not part:FindFirstChild(HIGHLIGHT_NAME) then
+				local h = Instance.new("Highlight")
+				h.Name = HIGHLIGHT_NAME
+				h.FillColor = Color3.fromRGB(0, 0, 0)
+				h.FillTransparency = 1
+				h.OutlineColor = Color3.new(1, 1, 1)
+				h.Adornee = part
+				h.Parent = part
+			end
+		end
+
+		local function removeHighlight(part)
+			local h = part:FindFirstChild(HIGHLIGHT_NAME)
+			if h then
+				h:Destroy()
+			end
+		end
+
+		local function updateHighlights()
+			local qText = questionLabel.Text
+			local answer = extractAnswer(qText)
+
+			local correctParts = {}
+
+			for _, map in ipairs(mapFolders) do
+				for _, d in ipairs(map:GetDescendants()) do
+					if d:IsA("TextLabel") then
+						local num = tonumber(d.Text)
+						if num and answer and num == answer then
+							local part = findAdorneeFromTextLabel(d)
+							if part then
+								correctParts[part] = true
+							end
+						end
+					end
+				end
+			end
+
+			for _, map in ipairs(mapFolders) do
+				for _, d in ipairs(map:GetDescendants()) do
+					if d:IsA("BasePart") then
+						if d:FindFirstChild(HIGHLIGHT_NAME) and not correctParts[d] then
+							removeHighlight(d)
+						end
+					end
+				end
+			end
+
+			for part in pairs(correctParts) do
+				applyHighlight(part)
+			end
+		end
+
+		updateHighlights()
+
+		questionLabel:GetPropertyChangedSignal("Text"):Connect(function()
+			updateHighlights()
+		end)
+
+		for _, map in ipairs(mapFolders) do
+			map.DescendantAdded:Connect(function()
+				task.delay(0.05, updateHighlights)
+			end)
+			map.DescendantRemoving:Connect(function()
+				task.delay(0.05, updateHighlights)
+			end)
+		end
+    end
+)
+
+w1:Button(
+    "Color Mode Assist",
+    function()
+		local Players = game:GetService("Players")
+		local localPlayer = Players.LocalPlayer
+		local targetColorGui = localPlayer.PlayerGui.MainGui.TopColorFrame.showcolor
+		local HIGHLIGHT_NAME = "CorrectHighlight2"
+		local mapNames = {"Map1"}
+		local maps = {}
+
+		for _, name in ipairs(mapNames) do
+			local folder = workspace:FindFirstChild(name)
+			if folder then
+				table.insert(maps, folder)
+			end
+		end
+
+		local function tagPart(part)
+			if not part:FindFirstChild(HIGHLIGHT_NAME) then
+				local h = Instance.new("Highlight")
+				h.Name = HIGHLIGHT_NAME
+				h.FillColor = Color3.fromRGB(0, 0, 0)
+				h.FillTransparency = 1
+				h.OutlineColor = Color3.new(1, 1, 1)
+				h.Adornee = part
+				h.Parent = part
+			end
+		end
+
+		local function untagPart(part)
+			local billboard = part:FindFirstChild("CorrectHighlight2")
+			if billboard then
+				billboard:Destroy()
+			end
+		end
+
+		local function colorsMatch(a, b)
+			local t = 0.01
+			return math.abs(a.R - b.R) <= t
+			and math.abs(a.G - b.G) <= t
+			and math.abs(a.B - b.B) <= t
+		end
+
+        while true do
+			local currentColor = targetColorGui.BackgroundColor3
+
+			for _, mapFolder in ipairs(maps) do
+				for _, part in ipairs(mapFolder:GetChildren()) do
+					if part:IsA("BasePart") then
+						if colorsMatch(part.Color, currentColor) then
+							tagPart(part)
+						else
+							untagPart(part)
+						end
+					end
+				end
+			end
+
+			task.wait(0.1)
+		end
+    end
+)
+
+w1:Button(
+    "Falling Mode Assist",
+    function()
+        local maps = {workspace.Map5, workspace.Map4, workspace.Map3}
+		local plr = game.Players.LocalPlayer
+
+		for _, map in ipairs(maps) do
+			for _, v in ipairs(map:GetChildren()) do
+				plr.Character.HumanoidRootPart.CFrame = v.CFrame
+				task.wait()
+			end
+		end
+    end
+)
+
+w1:Toggle(
+    "Auto-Win",
+    "frz",
+    false,
+    function(toggled)
+		StarterGui:SetCore("SendNotification", {
+			Title = "Just stay frozen and use the anti-idle feature",
+			Text = "",
+			Duration = 3,
+		})
+
+        game.Players.LocalPlayer.Character.HumanoidRootPart.Anchored = toggled
+    end
+)
+
+w1:Button(
+    "Vote GameMode Randomly",
+    function()
+		while true do
+			game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunction"):WaitForChild("RemoteFunction_Voting"):InvokeServer("MapVotingGameMode", 1)
+			task.wait()
+			game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunction"):WaitForChild("RemoteFunction_Voting"):InvokeServer("MapVotingGameMode", 2)
+			task.wait()
+			game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunction"):WaitForChild("RemoteFunction_Voting"):InvokeServer("MapVotingGameMode", 3)
+			task.wait()
+		end
+	end
+)
+
+w1:Button(
+    "Vote Team Randomly",
+    function()
+		while true do
+			game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunction"):WaitForChild("RemoteFunction_Voting"):InvokeServer("GamemodeVoting", 1)
+			task.wait()
+			game:GetService("ReplicatedStorage"):WaitForChild("RemoteFunction"):WaitForChild("RemoteFunction_Voting"):InvokeServer("GamemodeVoting", 2)
+			task.wait()
+		end
+	end
+)
+
+w1:Button(
+    "Allow Reset",
+    function()
+		while task.wait(.1) do
+			StarterGui:SetCore("ResetButtonCallback", true)
+		end
+	end
+)
+
+w1:Button(
+    "Quick Reset",
+    function()
+		game.Players.LocalPlayer.Character:FindFirstChildWhichIsA("Humanoid"):ChangeState(Enum.HumanoidStateType.Jumping)
+		game.Players.LocalPlayer.Character.Humanoid.Health = 0
+	end
+)
+
+w1:Button(
+    "Get Double-Jump",
+    function()
+		while task.wait(.1) do
+			game:GetService("Players").LocalPlayer.PlayerGui.MainGui.DoubleJump.Value = true
+		end
+	end
+)
+
+w1:Button(
+    "Get Gravity and Speed Coils",
+    function()
+        while task.wait(.1) do
+			game:GetService("Players").LocalPlayer.PlayerGui.MainGui.Gravity.Value = true
+			game:GetService("Players").LocalPlayer.PlayerGui.MainGui.Speed.Value = true
+			game:GetService("Players").LocalPlayer.PlayerGui.MainGui.Push.Value = true
+		end
+    end
+)
+
+w1:Button(
+    "Anti-Idle",
+    function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/hassanxzayn-lua/Anti-afk/main/antiafkbyhassanxzyn"))()
+    end
+)
+
+w1:Button(
+    "Destroy GUI",
+    function()
+        nigga(coreGui)
+    end
+)
+
+w1:Label("S C R E E P S T U")
